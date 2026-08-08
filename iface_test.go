@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"net"
 	"strings"
 	"testing"
@@ -41,5 +42,22 @@ func TestWriteTable(t *testing.T) {
 	}
 	if !strings.Contains(out, "down") {
 		t.Fatalf("missing down state: %s", out)
+	}
+}
+
+func TestWriteJSONStable(t *testing.T) {
+	items := []Interface{
+		{Name: "eth0", MTU: 1500, Up: true, Addresses: []Address{{Family: "inet", CIDR: "192.0.2.10/24"}}},
+	}
+	var buf bytes.Buffer
+	if err := WriteJSON(&buf, items); err != nil {
+		t.Fatal(err)
+	}
+	var decoded []Interface
+	if err := json.Unmarshal(buf.Bytes(), &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if len(decoded) != 1 || decoded[0].Name != "eth0" {
+		t.Fatalf("unexpected payload: %s", buf.String())
 	}
 }
